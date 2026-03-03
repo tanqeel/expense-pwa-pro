@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Split PKR - Premium Expense Tracker</title>
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Premium Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/expense.css">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e232d">
+    <link rel="apple-touch-icon" href="assets/icon-192x192.png">
+
+    <!-- PDF Export Lib -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tesseract.js (Client-side OCR) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-area">
+                <div class="logo-icon">₨</div>
+                <h1 class="gradient-text">Split PKR</h1>
+            </div>
+
+            <div class="user-actions">
+                <button class="btn btn-glass" id="authBtn">Login</button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard View -->
+        <main id="viewDashboard" class="animate-fade-in">
+            <!-- Glass Summary Panel -->
+            <div class="glass-panel mb-4">
+                <p class="input-label">Total Balance (PKR)</p>
+                <h2 id="totalBalance" class="item-amount amount-positive mb-4" style="font-size: 2.5rem;">₨ 0</h2>
+
+                <!-- Pro UX: Action buttons removed from here; using FAB instead -->
+            </div>
+
+            <!-- Removed Navigation Tabs, using Bottom Nav now -->
+            <!-- List Placeholder -->
+            <div class="list-container" id="mainList">
+                <!-- Items will be injected here via JS -->
+                <div class="glass-panel text-center" style="opacity: 0.6;">
+                    <p>No activity yet.</p>
+                    <p class="input-label mt-4">Create a group or add an expense to get started.</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Floating Action Button (FAB) -->
+        <button class="fab-btn" id="fabBtn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </button>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-target="recent">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <span>Activity</span>
+            </div>
+            <div class="nav-item" data-target="groups">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Groups</span>
+            </div>
+            <div class="nav-item" data-target="analytics">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 20V10"></path>
+                    <path d="M12 20V4"></path>
+                    <path d="M6 20v-6"></path>
+                </svg>
+                <span>Analytics</span>
+            </div>
+            <div class="nav-item" data-target="settings">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                    </path>
+                </svg>
+                <span>Settings</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Create Group Modal -->
+    <div class="modal-overlay" id="groupModal">
+        <div class="glass-panel modal-content">
+            <h2 class="mb-4">Create New Group</h2>
+
+            <div class="input-group">
+                <label class="input-label">Group Name</label>
+                <input type="text" class="input-field" id="groupName" placeholder="e.g. Murree Trip 2026">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Base Currency</label>
+                <select class="input-field" disabled>
+                    <option value="PKR">Pakistani Rupee (PKR)</option>
+                </select>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Transactions can be in
+                    other currencies, but balances will settle in PKR.</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 24px;">
+                <button class="btn btn-glass flex-1" id="cancelGroupBtn">Cancel</button>
+                <button class="btn btn-primary flex-1" id="createGroupBtn">Create</button>
+            </div>
+        </div>
+
+        <!-- Add Member Modal -->
+        <div class="modal-overlay" id="addMemberModal">
+            <div class="glass-panel modal-content">
+                <h2 class="mb-4">Add Member to Group</h2>
+
+                <input type="hidden" id="addMemberGroupId">
+
+                <div class="input-group">
+                    <label class="input-label">Name</label>
+                    <input type="text" class="input-field" id="newMemberName" placeholder="e.g. Ali">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Email (Optional)</label>
+                    <input type="email" class="input-field" id="newMemberEmail" placeholder="ali@example.com">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Role</label>
+                    <select class="input-field" id="newMemberRole">
+                        <option value="member">Member (Can add expenses)</option>
+                        <option value="guest">Guest (View only/Tracked)</option>
+                    </select>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Guests cannot log
+                        expenses themselves.</p>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 24px;">
+                    <button class="btn btn-glass flex-1" id="cancelAddMemberBtn">Cancel</button>
+                    <button class="btn btn-primary flex-1" id="submitAddMemberBtn">Add</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Expense Modal -->
+        <div class="modal-overlay" id="expenseModal">
+            <div class="glass-panel modal-content">
+                <h2 class="mb-4">Add Expense</h2>
+
+                <div class="input-group">
+                    <label class="input-label">Description</label>
+                    <input type="text" class="input-field" id="expDesc" placeholder="e.g. Dinner at Monal">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Category</label>
+                    <select class="input-field" id="expCategory">
+                        <option value="Food & Dining">🍲 Food & Dining</option>
+                        <option value="Transportation">🚕 Transportation</option>
+                        <option value="Accommodation">🏠 Accommodation</option>
+                        <option value="Entertainment">🎟️ Entertainment</option>
+                        <option value="Groceries">🛒 Groceries</option>
+                        <option value="General" selected>💼 General</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Amount (PKR)</label>
+                    <input type="number" class="input-field" id="expAmount" placeholder="0.00">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Attach Receipt (Optional)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="file" id="expReceipt" accept="image/*" class="input-field"
+                            style="padding: 10px; flex: 1;">
+                        <button class="btn btn-glass" id="scanReceiptBtn" type="button"
+                            style="padding: 0 15px; border: 1px dashed var(--primary); color: var(--primary);"
+                            title="Auto-fill Amount from Recipe">Scan</button>
+                    </div>
+                    <div id="ocrStatus" style="font-size: 0.8rem; margin-top: 5px; color: var(--secondary);"></div>
+                </div>
+
+                <div class="input-group mt-4">
+                    <label class="input-label">Select Group</label>
+                    <select class="input-field" id="expGroupSelect">
+                        <!-- Options populated via JS -->
+                    </select>
+                </div>
+
+                <div class="input-group mt-4">
+                    <label class="input-label">Paid By</label>
+                    <select class="input-field" id="expPaidBySelect">
+                        <!-- Populated based on group -->
+                    </select>
+                </div>
+
+                <div class="input-group mt-4">
+                    <label class="input-label">Split Type</label>
+                    <div class="split-options">
+                        <button class="split-type-btn active" data-type="EQUAL">Equally</button>
+                        <button class="split-type-btn" data-type="EXACT">Exact Amounts</button>
+                    </div>
+                </div>
+
+                <!-- Shown only if EXACT split is selected -->
+                <div class="member-split-list hidden" id="exactSplitContainer">
+                    <!-- Inputs generated dynamically via JS -->
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 24px;">
+                    <button class="btn btn-glass flex-1" id="cancelExpBtn">Cancel</button>
+                    <button class="btn btn-primary flex-1" id="saveExpBtn">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Modal (Login / Signup / Forgot Password) -->
+        <div class="modal-overlay" id="authModal">
+            <!-- Login View -->
+            <div class="glass-panel modal-content" id="loginView">
+                <h2 class="mb-4">Welcome Back</h2>
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <input type="email" class="input-field" id="loginEmail" placeholder="you@example.com">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <input type="password" class="input-field" id="loginPassword" placeholder="••••••••">
+                </div>
+                <p style="text-align: right; margin-bottom: 1rem;"><a href="#"
+                        style="color:var(--primary); font-size: 0.85rem;" id="showForgotBtn">Forgot Password?</a></p>
+                <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;"
+                    id="submitLoginBtn">Login</button>
+                <p style="text-align: center; font-size: 0.9rem;">Don't have an account? <a href="#"
+                        style="color:var(--secondary);" id="showSignupBtn">Sign Up</a></p>
+                <button class="btn btn-glass" style="width: 100%; margin-top: 1rem;" id="closeAuthBtn">Continue as Guest
+                    (Offline)</button>
+            </div>
+
+            <!-- Signup View (Hidden by default) -->
+            <div class="glass-panel modal-content hidden" id="signupView">
+                <h2 class="mb-4">Create Account</h2>
+                <div class="input-group">
+                    <label class="input-label">Full Name</label>
+                    <input type="text" class="input-field" id="signupName" placeholder="Zaid Ali">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <input type="email" class="input-field" id="signupEmail" placeholder="you@example.com">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <input type="password" class="input-field" id="signupPassword" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 1rem; margin-bottom: 1rem;"
+                    id="submitSignupBtn">Sign Up</button>
+                <p style="text-align: center; font-size: 0.9rem;">Already have an account? <a href="#"
+                        style="color:var(--secondary);" id="backToLoginBtn1">Login</a></p>
+            </div>
+
+            <!-- Forgot Password View (Hidden by default) -->
+            <div class="glass-panel modal-content hidden" id="forgotView">
+                <h2 class="mb-4">Reset Password</h2>
+                <p class="input-label mb-4">Enter your email and we'll send you a link to reset your password.</p>
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <input type="email" class="input-field" id="forgotEmail" placeholder="you@example.com">
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 1rem; margin-bottom: 1rem;"
+                    id="submitForgotBtn">Send Reset Link</button>
+                <p style="text-align: center; font-size: 0.9rem;"><a href="#" style="color:var(--secondary);"
+                        id="backToLoginBtn2">Back to Login</a></p>
+            </div>
+        </div>
+
+        <!-- Toast Notification Container -->
+        <div id="toastContainer" class="toast-container"></div>
+
+        <!-- Scripts -->
+        <!-- Note: Firebase SDKs will be imported via ES Modules in app.js -->
+        <script type="module" src="js/app.js"></script>
+
+</body>
+
+</html>

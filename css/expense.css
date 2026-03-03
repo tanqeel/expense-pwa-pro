@@ -1,0 +1,53 @@
+/* Additional styles for expense forms */
+#expenseModal .input-group {
+    margin-bottom: 12px;
+}
+
+.split-options {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.split-type-btn {
+    flex: 1;
+    padding: 8px;
+    font-size: 0.85rem;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.split-type-btn.active {
+    background: var(--surface-dark);
+    color: var(--text-primary);
+    border-color: var(--primary);
+    box-shadow: 0 0 10px rgba(var(--primary), 0.2);
+}
+
+.member-split-list {
+    margin-top: 12px;
+    max-height: 150px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.member-split-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.member-split-input {
+    width: 80px;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--glass-border);
+    color: white;
+    border-radius: 4px;
+    text-align: right;
+}
